@@ -989,7 +989,7 @@ List simulate_REs (List Data, List MCMC, List control) {
     vec sds_it = sds.col(it);
     ///////////////////////
     // vec W0H_bs_gammas = W0_H * bs_gammas_it;
-    W0H_bs_gammas = W0_H * bs_gammas_it - W_std_gammas.at(it) - Wlong_std_alphas.at(it);
+    vec W0H_bs_gammas = W0_H * bs_gammas_it - W_std_gammas.at(it) - Wlong_std_alphas.at(it);
     vec W0h_bs_gammas(W0_h.n_rows, fill::zeros);
     vec W0H2_bs_gammas(W0_H2.n_rows, fill::zeros);
     if (any_event) {
