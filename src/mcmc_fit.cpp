@@ -923,6 +923,10 @@ List simulate_REs (List Data, List MCMC, List control) {
   field<mat> U_H2 = List2Field_mat(as<List>(Data["U_H2"]));
   mat Wlong_bar = docall_cbindL(as<List>(Data["Wlong_bar"]));
   mat Wlong_sds = docall_cbindL(as<List>(Data["Wlong_sds"]));
+  Wlong_bar.zeros();
+  Wlong_sds.ones();
+  vec W_std_gammas = as<vec>(MCMC["W_std_gammas"]);
+  vec Wlong_std_alphas = as<vec>(MCMC["Wlong_std_alphas"]);
   /////////////////////////////////////
   // Longitudinal Process Components //
   /////////////////////////////////////
@@ -984,14 +988,17 @@ List simulate_REs (List Data, List MCMC, List control) {
     mat L_it = L.slice(it);
     vec sds_it = sds.col(it);
     ///////////////////////
-    vec W0H_bs_gammas = W0_H * bs_gammas_it;
+    // vec W0H_bs_gammas = W0_H * bs_gammas_it;
+    W0H_bs_gammas = W0_H * bs_gammas_it - W_std_gammas.at(it) - Wlong_std_alphas.at(it);
     vec W0h_bs_gammas(W0_h.n_rows, fill::zeros);
     vec W0H2_bs_gammas(W0_H2.n_rows, fill::zeros);
     if (any_event) {
-      W0h_bs_gammas = W0_h * bs_gammas_it;
+      // W0h_bs_gammas = W0_h * bs_gammas_it;
+       W0h_bs_gammas = W0_h * bs_gammas_it - W_std_gammas.at(it) - Wlong_std_alphas.at(it);
     }
     if (any_interval) {
-      W0H2_bs_gammas = W0_H2 * bs_gammas_it;
+      // W0H2_bs_gammas = W0_H2 * bs_gammas_it;
+      W0H2_bs_gammas = W0_H2 * bs_gammas_it - W_std_gammas.at(it) - Wlong_std_alphas.at(it);
     }
     vec WH_gammas(W0_H.n_rows, fill::zeros);
     vec Wh_gammas(W0_h.n_rows, fill::zeros);
